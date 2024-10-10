@@ -36,3 +36,10 @@ CREATE TABLE meetings(
     constraint fk_slots as foreign key (date,start_hour,end_hour) references slots(date,start_hour,end_hour),
 
 );
+
+
+INSERT INTO users VALUES ('Coudé','Charles','charles.coude.etu@univ-lille.fr','a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8',true);
+INSERT INTO users VALUES ('Antoine','Gaienier','antoine.gaienier.etu@univ-lille.fr','a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8',true);
+INSERT INTO users VALUES ('Paul','Cancel','paul.cancel.etu@univ-lille.fr','a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8',false);
+INSERT INTO users VALUES ('Théo','Vienne','theo.vienne.etu@univ-lille.fr','a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8',false);
+INSERT INTO users VALUES ('Raphaël','Pladys','raphael.pladys.etu@univ-lille.fr','a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8',false);

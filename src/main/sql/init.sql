@@ -17,7 +17,6 @@ CREATE TABLE IF NOT EXISTS slots (
     date date,
     start_hour time,
     end_hour time,
-    nb_places int,
     constraint pk_slot primary key (staff, date, start_hour, end_hour),
     constraint fk_user_staff foreign key (staff) references users(e_mail)
 );
@@ -29,8 +28,7 @@ CREATE TABLE IF NOT EXISTS meetings (
     start_hour time,
     end_hour time,
     constraint pk_meeting primary key (client, staff, date, start_hour, end_hour),
-    constraint fk_user_client foreign key (client) references users(e_mail),
-    constraint fk_slots foreign key (staff, date, start_hour, end_hour) references slots(staff, date, start_hour, end_hour)
+    constraint fk_user_client foreign key (client) references users(e_mail)
 );
 
 -- Fonction pour vérifier si le staff est bien un membre du personnel
@@ -56,10 +54,72 @@ BEFORE INSERT OR UPDATE ON slots
 FOR EACH ROW
 EXECUTE FUNCTION check_staff_is_staff();
 
+
+-- On ne veut plus de fk_slot pour meeting => on veut qu'un meeting soit borner sur un slot.
+-- Fonction pour vérifier si le créneau de meeting est bien compris dans le slot
+CREATE OR REPLACE FUNCTION check_meeting_within_slot()
+RETURNS TRIGGER AS $$--debut de la fonction
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1
+        FROM slots
+        WHERE staff = NEW.staff
+        AND date = NEW.date
+        AND NEW.start_hour >= start_hour
+        AND NEW.end_hour <= end_hour
+    ) THEN
+        RAISE EXCEPTION 'Le créneau de meeting ne correspond pas à un slot disponible pour le membre du personnel %.', NEW.staff;
+    END IF;
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;--fin de la fonction [$$]
+
+-- Déclencheur à l'insertion de données dès que l'on ajoutera un meeting. 
+DROP TRIGGER IF EXISTS check_meeting_slot_trigger ON meetings;
+CREATE TRIGGER check_meeting_slot_trigger
+BEFORE INSERT OR UPDATE ON meetings
+FOR EACH ROW
+EXECUTE FUNCTION check_meeting_within_slot();
+
 -- données d'init
+--user
 INSERT INTO users (name, forname, e_mail, password, is_staff) VALUES 
 ('Coudé', 'Charles', 'charles.coude.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', true),
 ('Antoine', 'Gaienier', 'antoine.gaienier.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', true),
 ('Paul', 'Cancel', 'paul.cancel.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', false),
 ('Théo', 'Vienne', 'theo.vienne.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', false),
 ('Raphaël', 'Pladys', 'raphael.pladys.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', false); 
+
+-- On teste des truc itératifs en sql on est fou ou qoi là
+DO $$--début de fonction
+DECLARE--Déclaration des variable dans la fonction ( genre on veut le début la fin et tout.)
+    current_date DATE;
+    start_hour TIME := '09:00';
+    lunch_start TIME := '12:00';
+    lunch_end TIME := '14:00';
+    end_hour TIME := '18:00';
+    staff_email VARCHAR(50);
+BEGIN
+    FOR current_date IN 
+        SELECT date FROM generate_series(DATE '2024-01-01', DATE '2027-12-31', INTERVAL '1 day') AS date
+    LOOP
+        IF EXTRACT(DOW FROM current_date) BETWEEN 1 AND 5 THEN
+            FOR staff_email IN 
+                SELECT 'charles.coude.etu@univ-lille.fr' 
+                UNION ALL 
+                SELECT 'antoine.gaienier.etu@univ-lille.fr' 
+            LOOP
+                -- Matin : 09:00 - 12:00 [ On veut une pause le midi #france]
+                INSERT INTO slots (staff, date, start_hour, end_hour)
+                VALUES (staff_email, current_date, start_hour, lunch_start)
+                ON CONFLICT (staff, date, start_hour, end_hour) DO NOTHING; -- Après plusieurs problème mdr ( vive la sauvgarde)
+
+                -- Après-midi : 14:00 - 18:00
+                INSERT INTO slots (staff, date, start_hour, end_hour)
+                VALUES (staff_email, current_date, lunch_end, end_hour)
+                ON CONFLICT (staff, date, start_hour, end_hour) DO NOTHING; -- la la on ne touche pas quand ça marche
+            END LOOP;
+        END IF;
+    END LOOP;
+END $$;--fin de fonction
+

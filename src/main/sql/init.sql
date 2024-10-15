@@ -82,7 +82,7 @@ EXECUTE FUNCTION check_meeting_within_slot();
 
 -- données d'init
 --user
-INSERT INTO users (name, forname, e_mail, password, is_staff) VALUES 
+INSERT INTO users (name, forname, e_mail, password, is_staff) VALUES-- le hash correspond à 'pwd'
 ('Coudé', 'Charles', 'charles.coude.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', true),
 ('Antoine', 'Gaienier', 'antoine.gaienier.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', true),
 ('Paul', 'Cancel', 'paul.cancel.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', false),

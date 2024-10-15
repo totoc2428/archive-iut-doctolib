@@ -54,7 +54,6 @@ BEFORE INSERT OR UPDATE ON slots
 FOR EACH ROW
 EXECUTE FUNCTION check_staff_is_staff();
 
-
 -- On ne veut plus de fk_slot pour meeting => on veut qu'un meeting soit borner sur un slot.
 -- Fonction pour vérifier si le créneau de meeting est bien compris dans le slot
 CREATE OR REPLACE FUNCTION check_meeting_within_slot()
@@ -93,33 +92,32 @@ INSERT INTO users (name, forname, e_mail, password, is_staff) VALUES
 -- On teste des truc itératifs en sql on est fou ou qoi là
 DO $$--début de fonction
 DECLARE--Déclaration des variable dans la fonction ( genre on veut le début la fin et tout.)
-    current_date DATE;
-    start_hour TIME := '09:00';
-    lunch_start TIME := '12:00';
-    lunch_end TIME := '14:00';
-    end_hour TIME := '18:00';
-    staff_email VARCHAR(50);
+    current_date_value DATE;
+    start_hour_value TIME := '09:00';
+    lunch_start_value TIME := '12:00';
+    lunch_end_value TIME := '14:00';
+    end_hour_value TIME := '18:00';
+    staff_email_value VARCHAR(50);
 BEGIN
-    FOR current_date IN 
+    FOR current_date_value IN 
         SELECT date FROM generate_series(DATE '2024-01-01', DATE '2027-12-31', INTERVAL '1 day') AS date
     LOOP
-        IF EXTRACT(DOW FROM current_date) BETWEEN 1 AND 5 THEN
-            FOR staff_email IN 
+        IF EXTRACT(DOW FROM current_date_value) BETWEEN 1 AND 5 THEN
+            FOR staff_email_value IN 
                 SELECT 'charles.coude.etu@univ-lille.fr' 
                 UNION ALL 
                 SELECT 'antoine.gaienier.etu@univ-lille.fr' 
             LOOP
                 -- Matin : 09:00 - 12:00 [ On veut une pause le midi #france]
                 INSERT INTO slots (staff, date, start_hour, end_hour)
-                VALUES (staff_email, current_date, start_hour, lunch_start)
+                VALUES (staff_email_value, current_date_value, start_hour_value, lunch_start_value)
                 ON CONFLICT (staff, date, start_hour, end_hour) DO NOTHING; -- Après plusieurs problème mdr ( vive la sauvgarde)
 
                 -- Après-midi : 14:00 - 18:00
                 INSERT INTO slots (staff, date, start_hour, end_hour)
-                VALUES (staff_email, current_date, lunch_end, end_hour)
+                VALUES (staff_email_value, current_date_value, lunch_end_value, end_hour_value)
                 ON CONFLICT (staff, date, start_hour, end_hour) DO NOTHING; -- la la on ne touche pas quand ça marche
             END LOOP;
         END IF;
     END LOOP;
 END $$;--fin de fonction
-

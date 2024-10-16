@@ -98,7 +98,7 @@ public class SlotManager {
         }
     }
 
-    public ArrayList<Slot> getAllSlotFromAStatAtDate(User user, LocalDate date)
+    public ArrayList<Slot> getAllSlotFromAStaffAtDate(User user, LocalDate date)
             throws IsNotAStaffException, DataSQLExeception {
         if (user.isStaff()) {
 
@@ -115,6 +115,22 @@ public class SlotManager {
         } else {
             throw new IsNotAStaffException();
         }
+    }
+    public ArrayList<Slot> getAllSlotAtDate( LocalDate date)
+            throws IsNotAStaffException, DataSQLExeception {
+        
+
+            sqlManager.connect();
+
+            ResultSet rs = sqlManager
+                    .doASelectQuery(
+                            "SELECT * FROM " + TABLE_NAME + " WHERE "  + TABLE_COLUMS[0]
+                                    + " AND " + TABLE_COLUMS[1] + " = " + date);
+
+            sqlManager.closeConnection();
+
+            return resultSetToASlotArrayList(rs);
+        
     }
 
 }

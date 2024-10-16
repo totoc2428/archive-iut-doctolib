@@ -121,3 +121,32 @@ BEGIN
         END IF;
     END LOOP;
 END $$;--fin de fonction
+
+-- Générer des meetings pour les slots disponibles, en laissant des trous
+DO $$ 
+DECLARE
+    current_date DATE;
+    start_hour_value TIME;
+    end_hour_value TIME;
+    staff_email VARCHAR(50);
+    client_email VARCHAR(50);
+BEGIN
+    FOR current_date, staff_email, start_hour_value, end_hour_value IN 
+        SELECT date, staff, start_hour, end_hour
+        FROM slots
+        WHERE date BETWEEN DATE '2024-01-01' AND DATE '2027-12-31'
+        AND EXTRACT(DOW FROM date) BETWEEN 1 AND 5  -- Lundi à vendredi
+        ORDER BY date, staff, start_hour
+    LOOP
+        -- Utiliser un random pour insérer des meetings dans certains slots
+        IF random() > 0.4 THEN  -- Ajuster ce seuil pour contrôler le nombre de trous (ici ~ 60% de remplissage) [20% si fonctionaire]
+            -- Choisir un client aléatoire
+            client_email := (SELECT e_mail FROM users WHERE is_staff = false ORDER BY random() LIMIT 1);
+            
+            -- Insérer un meeting pour le slot pris
+            INSERT INTO meetings (client, staff, date, start_hour, end_hour)
+            VALUES (client_email, staff_email, current_date, start_hour_value, end_hour_value)
+            ON CONFLICT DO NOTHING; -- Si ça marche ne touche pas ! [ pas ecraser les meeting entre eux sinon caca]
+        END IF;
+    END LOOP;
+END $$;

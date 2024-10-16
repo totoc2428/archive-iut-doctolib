@@ -8,6 +8,14 @@ public class User {
 
     private boolean isStaff;
 
+    public User(String name, String forname, String email, String password, boolean isStaff) {
+        this.name = name;
+        this.forname = forname;
+        this.email = email;
+        this.password = password;
+        this.isStaff = isStaff;
+    }
+
     public String getName() {
         return name;
     }

@@ -24,7 +24,7 @@
         String months[] = {"Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"};
     %>
     <h1><%= months[month] %>  <%= year %></h1>
-    <!-! afficher tout les jours du mois dans une table -->
+    <!-- afficher tout les jours du mois dans une table -->
     <table style="border: 1px; " >
         <th>
             <td>lundi</td>
@@ -55,16 +55,20 @@
                                 <% // regarde si un slot else existe pour le jour
                                     LocalDate date = LocalDate.of(year, month, day);
                                     SlotManager slotManager = new SlotManager();
-                                    if (slotManager.getAllSlotAtDate(date).size() > 0) {
-                                        %>
+                                    try{
+                                        if ( slotManager.getAllSlotAtDate(date).size() > 0) {
+                                %>
                                         <a href="dayCalendar.jsp?day=<%= day %>&month=<%= month %>&year=<%= year %>">Voir les crénaux</a>
                                         <%
-
-                                    }else{
+                                        }else{
                                         %>
-                                        <p>Aucun crénaux ce jour</p>
+                                            <p>Aucun crénaux ce jour</p>
                                         <%
-                                    }%>
+                                        }
+                                    }catch(DataSQLException e){
+                                    
+                                    }
+                                    %>
 
                                 </td>
                                 <%
@@ -104,7 +108,6 @@
             <a href="monthsCalendar.jsp?month=<%= month + 1 %>&year=<%= year %>">Mois suivant</a>
             <%
         }
-        %>
+    %>
 </body>
 </html>
-

@@ -139,7 +139,7 @@ BEGIN
         ORDER BY date, staff, start_hour
     LOOP
         -- Utiliser un random pour insérer des meetings dans certains slots
-        IF random() > 0.4 THEN  -- Ajuster ce seuil pour contrôler le nombre de trous (ici ~ 60% de remplissage) [20% si fonctionaire]
+        IF random() > 0.2 THEN  -- Ajuster ce seuil pour contrôler le nombre de trous [20% si fonctionaire]
             -- Choisir un client aléatoire
             client_email := (SELECT e_mail FROM users WHERE is_staff = false ORDER BY random() LIMIT 1);
             

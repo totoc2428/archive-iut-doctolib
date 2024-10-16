@@ -44,10 +44,9 @@
             for (int i = 1; i <= 6; i++) {
                 %>
                 <tr>
-                    <%
-                        for (int j = 1; j <= 7; j++) {
-                            if (i == 1 && j < firstDay) {
-                                %>
+                    <% for (int j = 1; j <= 7; j++) {
+                        if (i == 1 && j < firstDay) {
+                            %>
                                 <td></td>
                                 <%
                             } else if (day <= lastDay) {

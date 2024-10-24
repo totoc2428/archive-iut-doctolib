@@ -1,7 +1,6 @@
 package fr.but3.dao;
 
 import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -38,12 +37,9 @@ public class MeetingManager {
         try {
             User client = UserManager.getAUser(rs.getString(TABLE_COLUMS[0]));
             User staff = UserManager.getAUser(rs.getString(TABLE_COLUMS[1]));
-            LocalDate date = rs.getDate(TABLE_COLUMS[2]).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-            LocalTime startHour = rs.getTime(TABLE_COLUMS[3]).toInstant().atZone(ZoneId.systemDefault())
-                    .toLocalTime();
-
-            LocalTime endHour = rs.getTime(TABLE_COLUMS[4]).toInstant().atZone(ZoneId.systemDefault())
-                    .toLocalTime();
+            LocalDate date = rs.getDate(TABLE_COLUMS[2]).toLocalDate();
+            LocalTime startHour = rs.getTime(TABLE_COLUMS[3]).toLocalTime();
+            LocalTime endHour = rs.getTime(TABLE_COLUMS[4]).toLocalTime();
 
             try {
                 return new Meeting(client, staff, date, startHour, endHour);
@@ -73,7 +69,7 @@ public class MeetingManager {
         sqlManager.connect();
 
         ResultSet rs = sqlManager.doASelectQuery(
-                "SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[2] + " = " + date.toString());
+                "SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[2] + " = '" + date.toString() + "'");
 
         sqlManager.closeConnection();
 
@@ -91,8 +87,8 @@ public class MeetingManager {
             sqlManager.connect();
 
             ResultSet rs = sqlManager.doASelectQuery(
-                    "SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[2] + " = " + date.toString() + " AND "
-                            + TABLE_COLUMS[0] + " = " + staff.getEmail());
+                    "SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[2] + " = '" + date.toString() + "' AND "
+                            + TABLE_COLUMS[0] + " = '" + staff.getEmail() + "'");
 
             sqlManager.closeConnection();
 

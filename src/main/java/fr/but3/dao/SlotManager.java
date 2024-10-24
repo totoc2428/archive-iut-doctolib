@@ -7,7 +7,6 @@ import java.util.ArrayList;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.time.ZoneId;
 
 import fr.but3.dao.sql.SQLManager;
 import fr.but3.dto.Slot;
@@ -45,11 +44,9 @@ public class SlotManager {
             throws DataSQLExeception, IsNotAStaffException {
         try {
             User staff = UserManager.getAUser(rs.getString(TABLE_COLUMS[0]));
-            LocalDate date = rs.getDate(TABLE_COLUMS[1]).toInstant().atZone(ZoneId.systemDefault()).toLocalDate();
-            LocalTime startHour = rs.getDate(TABLE_COLUMS[2]).toInstant().atZone(ZoneId.systemDefault())
-                    .toLocalTime();
-            LocalTime endHour = rs.getDate(TABLE_COLUMS[3]).toInstant().atZone(ZoneId.systemDefault())
-                    .toLocalTime();
+            LocalDate date = rs.getDate(TABLE_COLUMS[1]).toLocalDate();
+            LocalTime startHour = rs.getTime(TABLE_COLUMS[2]).toLocalTime();
+            LocalTime endHour = rs.getTime(TABLE_COLUMS[3]).toLocalTime();
 
             return new Slot(staff, date, startHour, endHour);
         } catch (SQLException e) {
@@ -57,7 +54,7 @@ public class SlotManager {
         }
     }
 
-    public ArrayList<Slot> getSlots() throws DataSQLExeception {
+    public static ArrayList<Slot> getSlots() throws DataSQLExeception {
         sqlManager.connect();
 
         ResultSet rs = sqlManager.doASelectQuery("SELECT * FROM " + TABLE_NAME);
@@ -67,21 +64,21 @@ public class SlotManager {
         return resultSetToASlotArrayList(rs);
     }
 
-    public Slot getASlot(User staff, LocalDate date, LocalDateTime startHour, LocalTime endHour)
+    public static Slot getASlot(User staff, LocalDate date, LocalDateTime startHour, LocalTime endHour)
             throws DataSQLExeception, IsNotAStaffException {
         sqlManager.connect();
 
         ResultSet rs = sqlManager.doASelectQuery(
-                "SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[0] + " = " + staff.getEmail() + " AND "
-                        + TABLE_COLUMS[1] + " = " + date + " AND " + TABLE_COLUMS[2] + " = " + startHour + " AND "
-                        + TABLE_COLUMS[3] + " = " + endHour);
+                "SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[0] + " = '" + staff.getEmail() + "' AND "
+                        + TABLE_COLUMS[1] + " = '" + date + "' AND " + TABLE_COLUMS[2] + " = '" + startHour + "' AND "
+                        + TABLE_COLUMS[3] + " = '" + endHour + "'");
 
         sqlManager.closeConnection();
 
         return resultSetToASlot(rs);
     }
 
-    public ArrayList<Slot> getAllSlotFromAStaff(User user) throws DataSQLExeception, IsNotAStaffException {
+    public static ArrayList<Slot> getAllSlotFromAStaff(User user) throws DataSQLExeception, IsNotAStaffException {
         if (user.isStaff()) {
 
             sqlManager.connect();
@@ -98,7 +95,7 @@ public class SlotManager {
         }
     }
 
-    public ArrayList<Slot> getAllSlotFromAStaffAtDate(User user, LocalDate date)
+    public static ArrayList<Slot> getAllSlotFromAStaffAtDate(User user, LocalDate date)
             throws IsNotAStaffException, DataSQLExeception {
         if (user.isStaff()) {
 
@@ -106,8 +103,8 @@ public class SlotManager {
 
             ResultSet rs = sqlManager
                     .doASelectQuery(
-                            "SELECT * FROM " + TABLE_NAME + " WHERE " + user.getEmail() + " " + TABLE_COLUMS[0]
-                                    + " AND " + TABLE_COLUMS[1] + " = " + date);
+                            "SELECT * FROM " + TABLE_NAME + " WHERE '" + user.getEmail() + "' " + TABLE_COLUMS[0]
+                                    + " AND " + TABLE_COLUMS[1] + " = '" + date + "'");
 
             sqlManager.closeConnection();
 
@@ -116,21 +113,21 @@ public class SlotManager {
             throw new IsNotAStaffException();
         }
     }
-    public ArrayList<Slot> getAllSlotAtDate( LocalDate date)
+
+    public static ArrayList<Slot> getAllSlotAtDate(LocalDate date)
             throws IsNotAStaffException, DataSQLExeception {
-        
 
-            sqlManager.connect();
+        sqlManager.connect();
 
-            ResultSet rs = sqlManager
-                    .doASelectQuery(
-                            "SELECT * FROM " + TABLE_NAME + " WHERE "  + TABLE_COLUMS[0]
-                                    + " AND " + TABLE_COLUMS[1] + " = " + date);
+        ResultSet rs = sqlManager
+                .doASelectQuery(
+                        "SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[1] + " = '" + date.toString() + "'");
 
-            sqlManager.closeConnection();
+        System.out.println(rs.toString());
+        sqlManager.closeConnection();
 
-            return resultSetToASlotArrayList(rs);
-        
+        return resultSetToASlotArrayList(rs);
+
     }
 
 }

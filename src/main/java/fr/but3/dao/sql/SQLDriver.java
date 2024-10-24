@@ -1,8 +1,8 @@
 package fr.but3.dao.sql;
 
 public enum SQLDriver {
-    POSTGRESQL("org.postgresql.Driver", "postgresql", "psqlserv", "but2", "charlescoudeetu", "moi"),
-    H2_2("org.h2.Driver", "h2:tcp", "localhost/~", "but2", "sa", "");
+    POSTGRESQL("org.postgresql.Driver", "postgresql", "psqlserv", "but3", "charlescoudeetu", "moi"),
+    H2_2("org.h2.Driver", "h2:tcp", "localhost/~", "but3", "sa", "");
 
     private String importName;
     private String adress;

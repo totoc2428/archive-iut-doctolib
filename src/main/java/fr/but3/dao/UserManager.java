@@ -21,7 +21,9 @@ public class UserManager {
 
         try {
             while (rs.next()) {
+                User user = resultSetToAUser(rs);
 
+                users.add(user);
             }
 
             return users;
@@ -40,6 +42,7 @@ public class UserManager {
 
             return new User(name, forname, eMail, password, isStaff);
         } catch (SQLException e) {
+            System.err.println(e.getMessage());
             throw new DataSQLExeception();
         }
     }
@@ -49,11 +52,11 @@ public class UserManager {
         sqlManager.connect();
 
         ResultSet rs = sqlManager
-                .doASelectQuery("SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[2] + " = " + email);
+                .doASelectQuery("SELECT * FROM " + TABLE_NAME + " WHERE " + TABLE_COLUMS[2] + " = '" + email + "'");
 
         sqlManager.closeConnection();
 
-        return resultSetToAUser(rs);
+        return resultSetToUserArrayList(rs).get(0);
 
     }
 

@@ -89,7 +89,7 @@ INSERT INTO users (name, forname, e_mail, password, is_staff) VALUES-- le hash c
 ('Théo', 'Vienne', 'theo.vienne.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', false),
 ('Raphaël', 'Pladys', 'raphael.pladys.etu@univ-lille.fr', 'a1159e9df3670d549d04524532629f5477ceb7deec9b45e47e8c009506ecb2c8', false); 
 
--- On teste des truc itératifs en sql on est fou ou qoi là
+-- On teste des truc itératifs en sql on est fou ou quoi là
 DO $$--début de fonction
 DECLARE--Déclaration des variable dans la fonction ( genre on veut le début la fin et tout.)
     current_date_value DATE;

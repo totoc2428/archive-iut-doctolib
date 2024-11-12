@@ -17,6 +17,7 @@ import fr.but3.dto.Slot;
 import java.time.LocalDate;
 import fr.but3.exception.DataSQLExeception;
 import fr.but3.exception.IsNotAStaffException;
+import fr.but3.util.HtmlParser;
 
 @WebServlet("/day-month")
 public class MontCalendar extends HttpServlet {
@@ -36,7 +37,12 @@ public class MontCalendar extends HttpServlet {
         String months[] = { "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre",
                 "Octobre", "Novembre", "Décembre" };
 
-        String html = """
+        HtmlParser htmlParser = new HtmlParser("Calendrier par Mois");
+        htmlParser.addBodyChild("""
+                <header>
+                <title>Calendrier au mois</title>
+                <link rel='stylesheet' href='style/style.css'>
+                </header><body>
                 <h1>""" + months[month] + " " + year + """
                 </h1>
                     <!-- afficher tout les jours du mois dans une table -->
@@ -50,49 +56,52 @@ public class MontCalendar extends HttpServlet {
                             <td>samedi</td>
                             <td>dimanche</td>
                         </thead><tbody>
-                """;
+                """);
+
         cal.set(Calendar.DAY_OF_MONTH, 1);
 
         int day = 1;
         for (int i = 1; i <= 6; i++) {
-            html += "<tr>";
+            htmlParser.addBodyChild("<tr>");
             for (int j = 1; j <= 7; j++) {
                 int firstDay = cal.get(Calendar.DAY_OF_WEEK);
                 int lastDay = cal.getActualMaximum(Calendar.DAY_OF_MONTH);
                 if (i == 1 && j < firstDay) {
 
-                    html += "<td></td>";
+                    htmlParser.addBodyChild("<td></td>");
 
                 } else if (day <= lastDay) {
 
-                    html += "<td><p>" + day + "</p>";
+                    htmlParser.addBodyChild("<td><p>" + day + "</p>");
                     // regarde si un slot else existe pour le jour
                     LocalDate date = LocalDate.of(year, month + 1, day);// différence d'incrémentage entre Calendar et
                                                                         // LocalDate
                     try {
                         ArrayList<Slot> slotOfDay = SlotManager.getAllSlotAtDate(date);
                         if (slotOfDay.size() > 0) {
-                            html += "<a href='dayCalendar.jsp?day=" + day + "&month=" + month + "&year=" + year
-                                    + "' >Voir les crénaux</a>";
+                            htmlParser.addBodyChild(
+                                    "<a href='dayCalendar.jsp?day=" + day + "&month=" + month + "&year=" + year
+                                            + "' >Voir les crénaux</a>");
 
                         } else {
-                            html += "<p>Aucun crénaux ce jour</p>";
+                            htmlParser.addBodyChild("<p>Aucun crénaux ce jour</p>");
                         }
                     } catch (DataSQLExeception | IsNotAStaffException e) {
                         e.printStackTrace();
                     }
 
-                    html += "</td>";
+                    htmlParser.addBodyChild("</td>");
                     day++;
                 } else {
-                    html += "<td></td>";
+                    htmlParser.addBodyChild("<td></td>");
                 }
             }
-            html += "</tr>";
+            htmlParser.addBodyChild("</tr>");
         }
+        htmlParser.addBodyChild("</tbody></table></body>");
 
-        html += "</tbody></table>";
         res.setContentType("text/html");
-        res.getOutputStream().print(html);
+
+        res.getOutputStream().print(htmlParser.print());
     }
 }

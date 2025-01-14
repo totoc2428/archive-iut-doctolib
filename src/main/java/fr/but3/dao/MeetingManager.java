@@ -13,6 +13,7 @@ import fr.but3.exception.DataSQLExeception;
 import fr.but3.exception.IsNotAStaffException;
 
 public class MeetingManager {
+    ///////////////////// PRIVATE DATA ////////////////////////////////////////
     private static SQLManager sqlManager = new SQLManager();
 
     private static final String TABLE_NAME = "meetings";
